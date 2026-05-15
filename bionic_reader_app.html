@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lector biónico — PDF, Word y texto</title>
+  <meta name="description" content="Convierte PDF, Word (.docx), archivos .txt o texto pegado a formato de lectura biónica en el navegador.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/dist/tabler-icons.min.css">
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --color-text-primary: #1a1a1a;
+    --color-text-secondary: #5c5c5c;
+    --color-background-primary: #faf9f7;
+    --color-background-secondary: #f0eeea;
+    --color-border-tertiary: #d8d4cc;
+    --color-background-danger: #fdecea;
+    --color-text-danger: #b42318;
+    --color-badge-bg: #e1f5ee;
+    --color-badge-fg: #0f6e56;
+    --ink: var(--color-text-primary);
+    --ink2: var(--color-text-secondary);
+    --surface: var(--color-background-primary);
+    --surface2: var(--color-background-secondary);
+    --border: var(--color-border-tertiary);
+    --accent: #1a6b4a;
+    --accent-light: #e1f5ee;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-text-primary: #e8e6e3;
+      --color-text-secondary: #a39e96;
+      --color-background-primary: #1a1917;
+      --color-background-secondary: #252320;
+      --color-border-tertiary: #3d3834;
+      --color-background-danger: #3d1814;
+      --color-text-danger: #f5a8a0;
+      --color-badge-bg: #143d32;
+      --color-badge-fg: #7dccb0;
+      --accent: #3d9e7a;
+      --accent-light: #1e3d32;
+    }
+  }
+
+  body {
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  #app {
+    font-family: 'Lora', Georgia, serif;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 3rem;
+  }
+
+  .header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 2.5rem;
+    border-bottom: 0.5px solid var(--border);
+    padding-bottom: 1rem;
+  }
+
+  .header h1 {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+  }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    background: var(--color-badge-bg);
+    color: var(--color-badge-fg);
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 1.5rem;
+  }
+
+  .tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 7px 16px;
+    border-radius: 6px;
+    border: 0.5px solid var(--border);
+    background: transparent;
+    color: var(--ink2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .tab:hover:not(.active) {
+    background: var(--surface2);
+    color: var(--ink);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .drop-zone {
+    border: 1.5px dashed var(--border);
+    border-radius: 12px;
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface2);
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .drop-zone i {
+    font-size: 36px;
+    color: var(--ink2);
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .drop-zone.drag-over i { color: var(--accent); }
+
+  .drop-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--ink2);
+    line-height: 1.8;
+  }
+
+  .drop-label strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 180px;
+    padding: 1rem;
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface2);
+    color: var(--ink);
+    font-family: 'Lora', Georgia, serif;
+    font-size: 15px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  textarea:focus { border-color: var(--accent); }
+
+  textarea::placeholder { color: var(--ink2); font-style: italic; }
+
+  .file-info {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--accent-light);
+    border-radius: 8px;
+    margin-top: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--color-badge-fg);
+  }
+
+  .file-info.visible { display: flex; }
+
+  .file-info i { font-size: 18px; }
+
+  .remove-file {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--color-badge-fg);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+
+  .remove-file:hover { background: rgba(0,0,0,0.08); }
+
+  @media (prefers-color-scheme: dark) {
+    .remove-file:hover { background: rgba(255,255,255,0.08); }
+  }
+
+  .btn-convert {
+    margin-top: 1.25rem;
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-convert:hover { opacity: 0.88; }
+  .btn-convert:active { transform: scale(0.99); }
+  .btn-convert:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .loading-bar {
+    display: none;
+    margin-top: 1rem;
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .loading-bar.visible { display: block; }
+
+  .loading-bar-inner {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    border-radius: 2px;
+    animation: loading 1.4s ease-in-out infinite;
+  }
+
+  @keyframes loading {
+    0% { width: 0%; margin-left: 0; }
+    50% { width: 60%; margin-left: 20%; }
+    100% { width: 0%; margin-left: 100%; }
+  }
+
+  .result-area {
+    display: none;
+    margin-top: 2rem;
+  }
+
+  .result-area.visible { display: block; }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .result-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--ink2);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .result-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-action {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 5px 12px;
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+
+  .btn-action:hover {
+    background: var(--surface2);
+    color: var(--ink);
+  }
+
+  .bionic-output {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.9;
+    color: var(--ink);
+    padding: 1.5rem;
+    background: var(--surface2);
+    border-radius: 10px;
+    border: 0.5px solid var(--border);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .bionic-output b {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--ink2);
+    padding: 5px 10px;
+    background: var(--surface2);
+    border-radius: 6px;
+    border: 0.5px solid var(--border);
+  }
+
+  .stat span {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .error-msg {
+    display: none;
+    padding: 10px 14px;
+    background: var(--color-background-danger);
+    color: var(--color-text-danger);
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+
+  .error-msg.visible { display: block; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <h2 class="sr-only">Lector biónico — convierte PDF, Word o texto a formato de lectura biónica</h2>
+
+  <div class="header">
+    <h1>lector biónico</h1>
+    <span class="badge">beta</span>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Tipo de entrada">
+    <button type="button" class="tab active" role="tab" data-tab="pdf" aria-selected="true" onclick="switchTab('pdf')">
+      <i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF
+    </button>
+    <button type="button" class="tab" role="tab" data-tab="docx" aria-selected="false" onclick="switchTab('docx')">
+      <i class="ti ti-file-type-doc" aria-hidden="true"></i> Word
+    </button>
+    <button type="button" class="tab" role="tab" data-tab="txt" aria-selected="false" onclick="switchTab('txt')">
+      <i class="ti ti-file-text" aria-hidden="true"></i> TXT
+    </button>
+    <button type="button" class="tab" role="tab" data-tab="text" aria-selected="false" onclick="switchTab('text')">
+      <i class="ti ti-text-size" aria-hidden="true"></i> Pegar
+    </button>
+  </div>
+
+  <div id="panel-pdf" class="panel active" role="tabpanel">
+    <div class="drop-zone" id="drop-pdf" onclick="document.getElementById('input-pdf').click()" ondragover="onDrag(event,'pdf')" ondragleave="offDrag('pdf')" ondrop="onDrop(event,'pdf')">
+      <i class="ti ti-cloud-upload" aria-hidden="true"></i>
+      <p class="drop-label">Arrastra tu PDF aquí o <strong>haz clic para seleccionar</strong><br>Máx. 10 MB · solo texto seleccionable</p>
+    </div>
+    <input type="file" id="input-pdf" accept=".pdf,application/pdf" onchange="handleFile(event,'pdf')">
+    <div class="file-info" id="info-pdf">
+      <i class="ti ti-file-filled" aria-hidden="true"></i>
+      <span id="name-pdf"></span>
+      <button type="button" class="remove-file" onclick="removeFile('pdf')" aria-label="Quitar archivo"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="error-msg" id="err-pdf" role="status" aria-live="polite" aria-atomic="true"></div>
+    <button type="button" class="btn-convert" id="btn-pdf" onclick="convert('pdf')" disabled>
+      <i class="ti ti-bolt" aria-hidden="true"></i> Convertir a lectura biónica
+    </button>
+  </div>
+
+  <div id="panel-docx" class="panel" role="tabpanel" hidden>
+    <div class="drop-zone" id="drop-docx" onclick="document.getElementById('input-docx').click()" ondragover="onDrag(event,'docx')" ondragleave="offDrag('docx')" ondrop="onDrop(event,'docx')">
+      <i class="ti ti-cloud-upload" aria-hidden="true"></i>
+      <p class="drop-label">Arrastra tu archivo Word aquí o <strong>haz clic para seleccionar</strong><br>Formatos: .docx · Máx. 10 MB</p>
+    </div>
+    <input type="file" id="input-docx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="handleFile(event,'docx')">
+    <div class="file-info" id="info-docx">
+      <i class="ti ti-file-filled" aria-hidden="true"></i>
+      <span id="name-docx"></span>
+      <button type="button" class="remove-file" onclick="removeFile('docx')" aria-label="Quitar archivo"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="error-msg" id="err-docx" role="status" aria-live="polite" aria-atomic="true"></div>
+    <button type="button" class="btn-convert" id="btn-docx" onclick="convert('docx')" disabled>
+      <i class="ti ti-bolt" aria-hidden="true"></i> Convertir a lectura biónica
+    </button>
+  </div>
+
+  <div id="panel-txt" class="panel" role="tabpanel" hidden>
+    <div class="drop-zone" id="drop-txt" onclick="document.getElementById('input-txt').click()" ondragover="onDrag(event,'txt')" ondragleave="offDrag('txt')" ondrop="onDrop(event,'txt')">
+      <i class="ti ti-cloud-upload" aria-hidden="true"></i>
+      <p class="drop-label">Arrastra tu archivo .txt aquí o <strong>haz clic para seleccionar</strong><br>Codificación UTF-8 · Máx. 10 MB</p>
+    </div>
+    <input type="file" id="input-txt" accept=".txt,text/plain" onchange="handleFile(event,'txt')">
+    <div class="file-info" id="info-txt">
+      <i class="ti ti-file-filled" aria-hidden="true"></i>
+      <span id="name-txt"></span>
+      <button type="button" class="remove-file" onclick="removeFile('txt')" aria-label="Quitar archivo"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="error-msg" id="err-txt" role="status" aria-live="polite" aria-atomic="true"></div>
+    <button type="button" class="btn-convert" id="btn-txt" onclick="convert('txt')" disabled>
+      <i class="ti ti-bolt" aria-hidden="true"></i> Convertir a lectura biónica
+    </button>
+  </div>
+
+  <div id="panel-text" class="panel" role="tabpanel" hidden>
+    <textarea id="textarea-text" placeholder="Pega aquí el texto que quieres transformar..." oninput="onTextInput()"></textarea>
+    <div class="error-msg" id="err-text" role="status" aria-live="polite" aria-atomic="true"></div>
+    <button type="button" class="btn-convert" id="btn-text" onclick="convert('text')" disabled>
+      <i class="ti ti-bolt" aria-hidden="true"></i> Convertir a lectura biónica
+    </button>
+  </div>
+
+  <div class="loading-bar" id="loading-bar" aria-hidden="true">
+    <div class="loading-bar-inner"></div>
+  </div>
+
+  <div class="result-area" id="result-area" role="region" aria-label="Resultado de lectura biónica" aria-live="polite" aria-atomic="true">
+    <div class="result-header">
+      <span class="result-title">resultado biónico</span>
+      <div class="result-actions">
+        <button type="button" class="btn-action" id="btn-copy" onclick="copyResult()">
+          <i class="ti ti-copy" aria-hidden="true"></i> copiar
+        </button>
+        <button type="button" class="btn-action" onclick="resetAll()">
+          <i class="ti ti-refresh" aria-hidden="true"></i> nuevo
+        </button>
+      </div>
+    </div>
+    <div class="bionic-output" id="bionic-output"></div>
+    <div class="stats-row" id="stats-row"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+<script>
+let fileData = { pdf: null, docx: null, txt: null };
+
+const ALLOWED_EXT = {
+  pdf: ['pdf'],
+  docx: ['docx'],
+  txt: ['txt'],
+};
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t) => {
+    const isActive = t.getAttribute('data-tab') === tab;
+    t.classList.toggle('active', isActive);
+    t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+  });
+  document.querySelectorAll('.panel').forEach((p) => {
+    const id = p.id.replace('panel-', '');
+    const active = id === tab;
+    p.classList.toggle('active', active);
+    p.hidden = !active;
+  });
+  document.getElementById('result-area').classList.remove('visible');
+  document.getElementById('loading-bar').classList.remove('visible');
+}
+
+function onDrag(e, type) {
+  e.preventDefault();
+  document.getElementById('drop-' + type).classList.add('drag-over');
+}
+
+function offDrag(type) {
+  document.getElementById('drop-' + type).classList.remove('drag-over');
+}
+
+function onDrop(e, type) {
+  e.preventDefault();
+  offDrag(type);
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(file, type);
+}
+
+function handleFile(e, type) {
+  const file = e.target.files[0];
+  if (file) processFile(file, type);
+}
+
+function processFile(file, type) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  const allowed = ALLOWED_EXT[type];
+  const errEl = document.getElementById('err-' + type);
+  errEl.classList.remove('visible');
+
+  if (!allowed.includes(ext)) {
+    errEl.textContent = 'Formato no válido. Se esperaba: .' + allowed.join(', .');
+    errEl.classList.add('visible');
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    errEl.textContent = 'El archivo supera los 10 MB.';
+    errEl.classList.add('visible');
+    return;
+  }
+
+  fileData[type] = file;
+  document.getElementById('name-' + type).textContent = file.name;
+  document.getElementById('info-' + type).classList.add('visible');
+  document.getElementById('btn-' + type).disabled = false;
+}
+
+function removeFile(type) {
+  fileData[type] = null;
+  document.getElementById('info-' + type).classList.remove('visible');
+  document.getElementById('btn-' + type).disabled = true;
+  document.getElementById('input-' + type).value = '';
+}
+
+function onTextInput() {
+  const val = document.getElementById('textarea-text').value.trim();
+  document.getElementById('btn-text').disabled = val.length < 3;
+}
+
+function bionicWord(word) {
+  if (word.length <= 1) return '<b>' + word + '</b>';
+  const boldLen = Math.max(1, Math.round(word.length * 0.4));
+  return '<b>' + word.slice(0, boldLen) + '</b>' + word.slice(boldLen);
+}
+
+function applyBionic(text) {
+  return text.replace(/\S+/g, (word) => {
+    const pre = word.match(/^[^a-zA-ZÀ-ÿ0-9]*/)[0];
+    const post = word.match(/[^a-zA-ZÀ-ÿ0-9]*$/)[0];
+    const core = word.slice(pre.length, word.length - post.length);
+    if (!core) return word;
+    return pre + bionicWord(core) + post;
+  });
+}
+
+function countWords(text) {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function approximateBoldRatioPercent(text) {
+  const words = text.trim().match(/\S+/g);
+  if (!words || !words.length) return 0;
+  let sum = 0;
+  let n = 0;
+  for (const w of words) {
+    const pre = (w.match(/^[^a-zA-ZÀ-ÿ0-9]*/) || [''])[0];
+    const post = (w.match(/[^a-zA-ZÀ-ÿ0-9]*$/) || [''])[0];
+    const core = w.slice(pre.length, w.length - post.length);
+    if (!core.length) continue;
+    n++;
+    const boldLen = core.length <= 1 ? core.length : Math.max(1, Math.round(core.length * 0.4));
+    sum += boldLen / core.length;
+  }
+  if (!n) return 0;
+  return Math.round((sum / n) * 100);
+}
+
+function showResult(html, wordCount, sourceText) {
+  document.getElementById('loading-bar').classList.remove('visible');
+  document.getElementById('bionic-output').innerHTML = html;
+  const readTime = Math.max(1, Math.round(wordCount / 238));
+  const ratio = approximateBoldRatioPercent(sourceText);
+  document.getElementById('stats-row').innerHTML =
+    '<div class="stat"><span>' + wordCount.toLocaleString('es') + '</span> palabras</div>' +
+    '<div class="stat">lectura ~<span>' + readTime + ' min</span></div>' +
+    '<div class="stat">negrita ~<span>' + ratio + '%</span> del núcleo</div>';
+  document.getElementById('result-area').classList.add('visible');
+  document.getElementById('result-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showError(type, msg) {
+  document.getElementById('loading-bar').classList.remove('visible');
+  const errEl = document.getElementById('err-' + type);
+  errEl.textContent = msg;
+  errEl.classList.add('visible');
+}
+
+async function extractPdfText(file) {
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  let fullText = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const tc = await page.getTextContent();
+    for (const item of tc.items) {
+      fullText += item.str;
+      if (item.hasEOL) fullText += '\n';
+      else fullText += ' ';
+    }
+    fullText += '\n';
+  }
+  return fullText;
+}
+
+const extractors = {
+  text: async () => document.getElementById('textarea-text').value,
+  txt: async (file) => file.text(),
+  docx: async (file) => {
+    const arrayBuffer = await file.arrayBuffer();
+    const result = await mammoth.extractRawText({ arrayBuffer });
+    return result.value;
+  },
+  pdf: async (file) => extractPdfText(file),
+};
+
+async function convert(type) {
+  document.getElementById('result-area').classList.remove('visible');
+  document.getElementById('loading-bar').classList.add('visible');
+  document.querySelectorAll('.error-msg').forEach((e) => e.classList.remove('visible'));
+
+  try {
+    let raw;
+    if (type === 'text') {
+      raw = await extractors.text();
+      if (!raw.trim()) {
+        showError('text', 'Escribe o pega al menos unas palabras.');
+        return;
+      }
+    } else {
+      const file = fileData[type];
+      if (!file) {
+        showError(type, 'Selecciona un archivo primero.');
+        return;
+      }
+      raw = await extractors[type](file);
+    }
+
+    if (!raw.trim()) {
+      const emptyMsg = {
+        pdf: 'No se pudo extraer texto. El PDF puede ser una imagen escaneada.',
+        docx: 'El archivo Word parece estar vacío o no tiene texto extraíble.',
+        txt: 'El archivo .txt está vacío.',
+      };
+      showError(type, emptyMsg[type] || 'No hay texto para convertir.');
+      return;
+    }
+
+    const bionic = applyBionic(raw);
+    showResult(bionic, countWords(raw), raw);
+  } catch (err) {
+    showError(type, 'Ocurrió un error al procesar: ' + err.message);
+  }
+}
+
+function copyResult() {
+  const text = document.getElementById('bionic-output').innerText;
+  const btn = document.getElementById('btn-copy');
+  const orig = btn.innerHTML;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> copiado';
+    setTimeout(() => { btn.innerHTML = orig; }, 1800);
+  });
+}
+
+function resetAll() {
+  fileData = { pdf: null, docx: null, txt: null };
+  document.getElementById('result-area').classList.remove('visible');
+  document.getElementById('loading-bar').classList.remove('visible');
+  document.querySelectorAll('.file-info').forEach((f) => f.classList.remove('visible'));
+  document.querySelectorAll('.error-msg').forEach((e) => e.classList.remove('visible'));
+  document.querySelectorAll('.btn-convert').forEach((b) => b.disabled = true);
+  document.getElementById('textarea-text').value = '';
+  document.getElementById('btn-text').disabled = true;
+  document.querySelectorAll('input[type=file]').forEach((i) => { i.value = ''; });
+}
+</script>
+</body>
+</html>
