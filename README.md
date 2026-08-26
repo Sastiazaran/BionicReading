@@ -1,40 +1,43 @@
 # Lector biónico
 
-Aplicación web en un solo archivo: convierte texto a **lectura biónica** (parte inicial de cada palabra en negrita para facilitar el barrido visual). Todo se procesa **en tu navegador**; los archivos no se suben a ningún servidor.
+Convierte PDF, Word (`.docx`), Markdown, `.txt` o texto pegado en **lectura biónica**: la parte inicial de cada palabra va en negrita para anclar la mirada. Todo corre **en el navegador**; los archivos no se suben a ningún servidor.
 
-## Cómo usarlo
+Live: [https://lectura-bionica.vercel.app](https://lectura-bionica.vercel.app)
 
-1. Abre [`bionic_reader_app.html`](bionic_reader_app.html) en el navegador (doble clic o arrastra el archivo a una ventana).
-2. Elige una pestaña: **PDF**, **Word**, **TXT** o **Pegar**.
-3. Carga un archivo o pega texto y pulsa **Convertir a lectura biónica**.
-4. Puedes **copiar** el resultado como texto plano o empezar de cero con **nuevo**.
-
-### Recomendación para PDF
-
-Si al abrir el archivo directamente (`file://`) el PDF no carga bien, sirve la carpeta con un servidor local:
+## Desarrollo
 
 ```bash
-cd LecturaBionica
-python3 -m http.server 8080
+npm install
+npm run dev
 ```
 
-Luego entra en `http://localhost:8080/bionic_reader_app.html`.
+Abre la URL que muestre Vite (por defecto `http://localhost:5173`).
 
-## Formatos admitidos
+```bash
+npm test
+npm run build
+npm run preview
+```
 
-| Entrada | Detalle |
-|--------|---------|
-| PDF | Texto seleccionable (no OCR en escaneados). Máx. 10 MB |
-| Word | Solo `.docx`. Máx. 10 MB |
-| TXT | UTF-8. Máx. 10 MB |
-| Pegar | Cualquier texto que pegues en el cuadro |
+## Uso
 
-Los archivos `.doc` antiguos no están soportados (solo `.docx`).
+1. Elige **PDF**, **Word**, **TXT**, **Markdown** o **Pegar**.
+2. Convierte. Ajusta intensidad de negrita, tamaño e interlineado sin volver a extraer el archivo.
+3. **Enfoque** a pantalla completa (Esc para salir).
+4. Exporta: copiar, `.txt`, `.html` o **PDF**.
+5. **Recientes** guarda las últimas 10 conversiones en `localStorage`.
+6. Cambia idioma **ES / EN** y tema sistema / claro / oscuro.
 
-## Requisitos
+## Límites
 
-Conexión a internet la primera vez (fuentes, iconos Tabler, PDF.js y Mammoth desde CDN).
+- Máximo 10 MB por archivo.
+- PDF con texto seleccionable (no OCR en escaneados).
+- Word solo `.docx` (no `.doc` antiguo).
 
-## Licencia
+## Despliegue (Vercel)
 
-Sin licencia explícita en el repositorio; ajusta según tu uso.
+El proyecto es un sitio estático Vite. `vercel.json` apunta `outputDirectory` a `dist`.
+
+```bash
+npx vercel --prod
+```
