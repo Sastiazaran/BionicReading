@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>lector biónico</title>
+    <meta
+      name="description"
+      content="Convierte PDF, Word, Markdown o texto a lectura biónica en el navegador."
+    />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <h2 class="sr-only" data-i18n="srTitle">
+        Lector biónico — convierte PDF, Word, Markdown o texto a lectura biónica
+      </h2>
+
+      <div class="topbar">
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" id="lang-es" aria-pressed="true" data-i18n="langEs">ES</button>
+          <button type="button" id="lang-en" aria-pressed="false" data-i18n="langEn">EN</button>
+        </div>
+        <div class="seg" role="group" aria-label="Theme">
+          <button type="button" data-theme-set="system" aria-pressed="true" data-i18n="themeSystem">Sistema</button>
+          <button type="button" data-theme-set="light" aria-pressed="false" data-i18n="themeLight">Claro</button>
+          <button type="button" data-theme-set="dark" aria-pressed="false" data-i18n="themeDark">Oscuro</button>
+        </div>
+      </div>
+
+      <header class="hero">
+        <h1 class="brand" data-i18n="brand">lector biónico</h1>
+        <p class="tagline" data-i18n="tagline">Lee más rápido. El texto se ancla; tu mirada avanza.</p>
+        <p class="privacy" data-i18n="privacy">Todo se procesa en tu navegador. Nada se sube a un servidor.</p>
+      </header>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" role="tab" data-tab="pdf" aria-selected="true" data-i18n="tabPdf">PDF</button>
+        <button type="button" class="tab" role="tab" data-tab="docx" aria-selected="false" data-i18n="tabWord">Word</button>
+        <button type="button" class="tab" role="tab" data-tab="txt" aria-selected="false" data-i18n="tabTxt">TXT</button>
+        <button type="button" class="tab" role="tab" data-tab="md" aria-selected="false" data-i18n="tabMd">Markdown</button>
+        <button type="button" class="tab" role="tab" data-tab="text" aria-selected="false" data-i18n="tabPaste">Pegar</button>
+      </div>
+
+      <div id="panel-pdf" class="panel active" role="tabpanel">
+        <div class="drop-zone" data-drop="pdf">
+          <p class="drop-label"><strong data-i18n="dropPdf">Arrastra tu PDF o haz clic para seleccionar</strong><br /><span data-i18n="dropPdfHint">Máx. 10 MB · solo texto seleccionable</span></p>
+        </div>
+        <input type="file" id="input-pdf" accept=".pdf,application/pdf" />
+        <div class="file-info" id="info-pdf">
+          <span id="name-pdf"></span>
+          <button type="button" class="remove-file" data-remove="pdf" data-i18n="removeFile">Quitar archivo</button>
+        </div>
+        <p class="error-msg" id="err-pdf" role="status" aria-live="polite"></p>
+        <button type="button" class="btn-convert" data-convert="pdf" disabled data-i18n="convert">Convertir a lectura biónica</button>
+      </div>
+
+      <div id="panel-docx" class="panel" role="tabpanel" hidden>
+        <div class="drop-zone" data-drop="docx">
+          <p class="drop-label"><strong data-i18n="dropDocx">Arrastra tu archivo Word o haz clic para seleccionar</strong><br /><span data-i18n="dropDocxHint">Formato .docx · Máx. 10 MB</span></p>
+        </div>
+        <input type="file" id="input-docx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+        <div class="file-info" id="info-docx">
+          <span id="name-docx"></span>
+          <button type="button" class="remove-file" data-remove="docx" data-i18n="removeFile">Quitar archivo</button>
+        </div>
+        <p class="error-msg" id="err-docx" role="status" aria-live="polite"></p>
+        <button type="button" class="btn-convert" data-convert="docx" disabled data-i18n="convert">Convertir a lectura biónica</button>
+      </div>
+
+      <div id="panel-txt" class="panel" role="tabpanel" hidden>
+        <div class="drop-zone" data-drop="txt">
+          <p class="drop-label"><strong data-i18n="dropTxt">Arrastra tu archivo .txt o haz clic para seleccionar</strong><br /><span data-i18n="dropTxtHint">UTF-8 · Máx. 10 MB</span></p>
+        </div>
+        <input type="file" id="input-txt" accept=".txt,text/plain" />
+        <div class="file-info" id="info-txt">
+          <span id="name-txt"></span>
+          <button type="button" class="remove-file" data-remove="txt" data-i18n="removeFile">Quitar archivo</button>
+        </div>
+        <p class="error-msg" id="err-txt" role="status" aria-live="polite"></p>
+        <button type="button" class="btn-convert" data-convert="txt" disabled data-i18n="convert">Convertir a lectura biónica</button>
+      </div>
+
+      <div id="panel-md" class="panel" role="tabpanel" hidden>
+        <div class="drop-zone" data-drop="md">
+          <p class="drop-label"><strong data-i18n="dropMd">Arrastra tu archivo Markdown o haz clic para seleccionar</strong><br /><span data-i18n="dropMdHint">.md · Máx. 10 MB</span></p>
+        </div>
+        <input type="file" id="input-md" accept=".md,.markdown,text/markdown" />
+        <div class="file-info" id="info-md">
+          <span id="name-md"></span>
+          <button type="button" class="remove-file" data-remove="md" data-i18n="removeFile">Quitar archivo</button>
+        </div>
+        <p class="error-msg" id="err-md" role="status" aria-live="polite"></p>
+        <button type="button" class="btn-convert" data-convert="md" disabled data-i18n="convert">Convertir a lectura biónica</button>
+      </div>
+
+      <div id="panel-text" class="panel" role="tabpanel" hidden>
+        <textarea id="textarea-text" data-i18n-placeholder="pastePlaceholder" placeholder="Pega aquí el texto que quieres transformar…"></textarea>
+        <p class="error-msg" id="err-text" role="status" aria-live="polite"></p>
+        <button type="button" class="btn-convert" data-convert="text" disabled data-i18n="convert">Convertir a lectura biónica</button>
+      </div>
+
+      <div class="loading-bar" id="loading-bar" hidden>
+        <div class="loading-bar-inner"></div>
+      </div>
+
+      <section class="controls" id="controls" hidden>
+        <h3 class="controls-title" data-i18n="controls">Ajuste de lectura</h3>
+        <div class="control-row">
+          <label for="bold-range"><span data-i18n="boldLabel">Intensidad de negrita</span> <span id="bold-value">40%</span></label>
+          <input type="range" id="bold-range" min="20" max="60" value="40" />
+        </div>
+        <div class="control-row">
+          <label for="size-range"><span data-i18n="fontLabel">Tamaño</span> <span id="size-value">18</span></label>
+          <input type="range" id="size-range" min="14" max="28" value="18" />
+        </div>
+        <div class="control-row">
+          <label for="lead-range"><span data-i18n="lineLabel">Interlineado</span> <span id="lead-value">1.9</span></label>
+          <input type="range" id="lead-range" min="14" max="26" value="19" />
+        </div>
+      </section>
+
+      <section class="result" id="result-area" hidden role="region" aria-live="polite">
+        <div class="result-header">
+          <span class="result-title" data-i18n="resultTitle">lectura</span>
+          <div class="result-actions">
+            <button type="button" class="btn-action" id="btn-copy" data-i18n="copy">Copiar</button>
+            <button type="button" class="btn-action" id="btn-txt" data-i18n="downloadTxt">TXT</button>
+            <button type="button" class="btn-action" id="btn-html" data-i18n="downloadHtml">HTML</button>
+            <button type="button" class="btn-action" id="btn-pdf" data-i18n="exportPdf">PDF</button>
+            <button type="button" class="btn-action" id="btn-focus" data-i18n="focus">Enfoque</button>
+            <button type="button" class="btn-action exit-focus" id="btn-exit-focus" data-i18n="exitFocus">Salir</button>
+            <button type="button" class="btn-action" id="btn-new" data-i18n="newDoc">Nuevo</button>
+          </div>
+        </div>
+        <div class="bionic-output" id="bionic-output"></div>
+        <div class="stats" id="stats-row"></div>
+      </section>
+
+      <details class="history" id="history-box">
+        <summary data-i18n="history">Recientes</summary>
+        <p class="history-empty" id="history-empty" data-i18n="historyEmpty">Aún no hay conversiones en este dispositivo.</p>
+        <div class="history-list" id="history-list"></div>
+        <button type="button" class="history-clear" id="history-clear" data-i18n="historyClear">Vaciar historial</button>
+      </details>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

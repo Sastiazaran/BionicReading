@@ -1,0 +1,146 @@
+export type Locale = 'es' | 'en';
+
+export const es = {
+  brand: 'lector biónico',
+  tagline: 'Lee más rápido. El texto se ancla; tu mirada avanza.',
+  srTitle: 'Lector biónico — convierte PDF, Word, Markdown o texto a lectura biónica',
+  tabPdf: 'PDF',
+  tabWord: 'Word',
+  tabTxt: 'TXT',
+  tabMd: 'Markdown',
+  tabPaste: 'Pegar',
+  dropPdf: 'Arrastra tu PDF o haz clic para seleccionar',
+  dropPdfHint: 'Máx. 10 MB · solo texto seleccionable',
+  dropDocx: 'Arrastra tu archivo Word o haz clic para seleccionar',
+  dropDocxHint: 'Formato .docx · Máx. 10 MB',
+  dropTxt: 'Arrastra tu archivo .txt o haz clic para seleccionar',
+  dropTxtHint: 'UTF-8 · Máx. 10 MB',
+  dropMd: 'Arrastra tu archivo Markdown o haz clic para seleccionar',
+  dropMdHint: '.md · Máx. 10 MB',
+  pastePlaceholder: 'Pega aquí el texto que quieres transformar…',
+  convert: 'Convertir a lectura biónica',
+  removeFile: 'Quitar archivo',
+  resultTitle: 'lectura',
+  copy: 'Copiar',
+  copied: 'Copiado',
+  downloadTxt: 'TXT',
+  downloadHtml: 'HTML',
+  exportPdf: 'PDF',
+  exportingPdf: 'Generando PDF…',
+  focus: 'Enfoque',
+  exitFocus: 'Salir',
+  newDoc: 'Nuevo',
+  words: 'palabras',
+  readTime: 'lectura ~',
+  minutes: 'min',
+  boldStat: 'negrita ~',
+  ofCore: 'del núcleo',
+  controls: 'Ajuste de lectura',
+  boldLabel: 'Intensidad de negrita',
+  fontLabel: 'Tamaño',
+  lineLabel: 'Interlineado',
+  themeLabel: 'Tema',
+  themeSystem: 'Sistema',
+  themeLight: 'Claro',
+  themeDark: 'Oscuro',
+  history: 'Recientes',
+  historyEmpty: 'Aún no hay conversiones en este dispositivo.',
+  historyClear: 'Vaciar historial',
+  langEs: 'ES',
+  langEn: 'EN',
+  errInvalidFormat: 'Formato no válido. Se esperaba:',
+  errTooLarge: 'El archivo supera los 10 MB.',
+  errNeedFile: 'Selecciona un archivo primero.',
+  errNeedPaste: 'Escribe o pega al menos unas palabras.',
+  errEmptyPdf: 'No se pudo extraer texto. El PDF puede ser una imagen escaneada.',
+  errEmptyDocx: 'El archivo Word parece estar vacío o no tiene texto extraíble.',
+  errEmptyTxt: 'El archivo de texto está vacío.',
+  errEmptyMd: 'El Markdown no tiene texto extraíble.',
+  errGeneric: 'Ocurrió un error al procesar:',
+  errPdfExport: 'No se pudo generar el PDF. Se abrirá el diálogo de impresión.',
+  privacy: 'Todo se procesa en tu navegador. Nada se sube a un servidor.',
+} as const;
+
+export const en = {
+  brand: 'bionic reader',
+  tagline: 'Read faster. The text anchors; your eyes move on.',
+  srTitle: 'Bionic reader — convert PDF, Word, Markdown, or text to bionic reading',
+  tabPdf: 'PDF',
+  tabWord: 'Word',
+  tabTxt: 'TXT',
+  tabMd: 'Markdown',
+  tabPaste: 'Paste',
+  dropPdf: 'Drop your PDF here or click to choose',
+  dropPdfHint: 'Max 10 MB · selectable text only',
+  dropDocx: 'Drop your Word file here or click to choose',
+  dropDocxHint: '.docx · Max 10 MB',
+  dropTxt: 'Drop your .txt file here or click to choose',
+  dropTxtHint: 'UTF-8 · Max 10 MB',
+  dropMd: 'Drop your Markdown file here or click to choose',
+  dropMdHint: '.md · Max 10 MB',
+  pastePlaceholder: 'Paste the text you want to transform…',
+  convert: 'Convert to bionic reading',
+  removeFile: 'Remove file',
+  resultTitle: 'reading',
+  copy: 'Copy',
+  copied: 'Copied',
+  downloadTxt: 'TXT',
+  downloadHtml: 'HTML',
+  exportPdf: 'PDF',
+  exportingPdf: 'Creating PDF…',
+  focus: 'Focus',
+  exitFocus: 'Exit',
+  newDoc: 'New',
+  words: 'words',
+  readTime: 'read ~',
+  minutes: 'min',
+  boldStat: 'bold ~',
+  ofCore: 'of core',
+  controls: 'Reading fit',
+  boldLabel: 'Bold intensity',
+  fontLabel: 'Size',
+  lineLabel: 'Line height',
+  themeLabel: 'Theme',
+  themeSystem: 'System',
+  themeLight: 'Light',
+  themeDark: 'Dark',
+  history: 'Recent',
+  historyEmpty: 'No conversions on this device yet.',
+  historyClear: 'Clear history',
+  langEs: 'ES',
+  langEn: 'EN',
+  errInvalidFormat: 'Invalid format. Expected:',
+  errTooLarge: 'The file is larger than 10 MB.',
+  errNeedFile: 'Choose a file first.',
+  errNeedPaste: 'Type or paste at least a few words.',
+  errEmptyPdf: 'Could not extract text. The PDF may be a scanned image.',
+  errEmptyDocx: 'The Word file looks empty or has no extractable text.',
+  errEmptyTxt: 'The text file is empty.',
+  errEmptyMd: 'The Markdown has no extractable text.',
+  errGeneric: 'Something went wrong:',
+  errPdfExport: 'Could not create the PDF. The print dialog will open instead.',
+  privacy: 'Everything runs in your browser. Nothing is uploaded.',
+} as const;
+
+export type MessageKey = keyof typeof es;
+export type Messages = Record<MessageKey, string>;
+
+export const dictionaries: Record<Locale, Messages> = {
+  es: { ...es },
+  en: { ...en },
+};
+
+export const LANG_KEY = 'bionic-lang';
+export const THEME_KEY = 'bionic-theme';
+export const PREFS_KEY = 'bionic-prefs';
+
+export function detectLocale(): Locale {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'en' || saved === 'es') return saved;
+  } catch {
+    /* ignore */
+  }
+  const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
+  return nav.toLowerCase().startsWith('en') ? 'en' : 'es';
+}
